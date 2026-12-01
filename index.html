@@ -1261,13 +1261,13 @@ function localDate(value) {
 }
 
 const PHOTO_FIELDS = [
-  ['alk',/^(?:D[ .-]*ALK|ALKALINITY|ALK|DKH)(?=\s|[:=])/i],
+  ['alk',/^(?:D[ .-]*ALK|ALKALINITY|ALK|DKH)\.?(?=\s|[:=(])/i],
   ['salt',/^(?:SALINITY|SAL|SPECIFIC GRAVITY|SG)(?=\s|[:=])/i],
   ['ph',/^P\s*H(?=\s|[:=])/i],
   ['no3',/^(?:NITRATE|NO[3₃])(?!\s*-\s*N)(?=\s|[:=])/i],
   ['po4',/^(?:PHOSPHATE|PHOS|P[O0][4₄])(?!\s*-\s*P)(?=\s|[:=])/i],
-  ['ca',/^(?:CALCIUM|CA)(?=\s|[:=])/i],
-  ['mg',/^(?:MAGNESIUM|MG)(?=\s|[:=])/i],
+  ['ca',/^(?:CALCIUM|CAL|CA)\.?(?=\s|[:=(])/i],
+  ['mg',/^(?:MAGNESIUM|MAG|MG)\.?(?=\s|[:=(])/i],
   ['no2',/^(?:NITRITE|NO[2₂])(?!\s*-\s*N)(?=\s|[:=])/i],
   ['si',/^(?:SILICATE|SILICA|SIO[2₂])(?=\s|[:=])/i],
   ['nh3',/^(?:TOTAL AMMONIA|AMMONIA|AMMO|NH[3₃])(?!\s*-\s*N)(?=\s|[:=])/i]
@@ -1289,8 +1289,7 @@ function scanResults(text) {
     const units = [match[1],match[3]].filter(Boolean).map(unit => unit.replace(/\s/g,'').toLowerCase());
     const gravity = key === 'salt' && (units.includes('sg') || /^(?:SG|SPECIFIC GRAVITY)$/i.test(label));
     const expected = key === 'alk' ? ['dkh'] : key === 'salt' ? (gravity ? ['sg'] : ['ppt','psu']) : key === 'ph' ? [] : ['ppm','mg/l'];
-    if (units.some(unit => !expected.includes(unit)) ||
-        (key === 'alk' && !units.length && !/^(?:D[ .-]*ALK|DKH)$/i.test(label))) {
+    if (units.some(unit => !expected.includes(unit))) {
       ambiguous.add(key);
       continue;
     }
