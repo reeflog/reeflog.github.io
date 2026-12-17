@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101827">
+<meta name="theme-color" content="#100a28">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&display=swap" rel="stylesheet">
 <title>Reef Log</title>
 <style>
 :root{font:16px/1.5 system-ui,sans-serif;color:#132c32;background:#eef5f3;--ink:#132c32;--muted:#506970;--line:#d5e5e1;--teal:#087667}
@@ -249,6 +250,50 @@ input[data-scanned]{border-color:#48d8ee}
   .panel{padding:14px}
   input,select,textarea{font-size:16px}
   dialog{padding:16px}
+}
+/* Pixel dashboard */
+:root{background:#100a28;--ink:#f3efff;--muted:#c1b8dc;--line:#554698;--teal:#5af5fc;--pixel:"Pixelify Sans",ui-monospace,monospace;color:var(--ink)}
+header,.bar nav,.settings-popover{background:#140c33}
+header{border-bottom:2px solid #7260dd}
+.brand,.primary,h1,h2,.parameter-reading strong,.summary strong{font-family:var(--pixel)}
+.brand{font-size:1.5rem;letter-spacing:.06em}
+.brand span,.brand:hover,.panel a,.source-links a{color:var(--teal)}
+.brand::before{content:"✦";color:#ffab5c;margin-right:8px}
+nav button,.settings-menu summary{color:var(--muted)}
+nav button[aria-current],.settings-menu[open] summary,.settings-menu:has(button[aria-current]) summary,
+.profile-pills button[aria-pressed=true],.summary>button[aria-pressed=true]{background:#4736a6;color:#fff;border-color:#9384ff}
+button,input,select,textarea{background:#201543;border-color:#6354a9}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline-color:var(--teal)}
+.primary{background:var(--teal);color:#100a28}
+.dashboard .tank-overview{min-height:194px;display:grid;justify-content:start;align-content:center;gap:12px;
+  background:#140b32;border-color:#7762d4;padding-right:32%}
+.dashboard .tank-overview::before{inset:0 0 0 25%;background:radial-gradient(circle,#6251bf55 1px,transparent 1.5px) 0 0/7px 7px;mask-image:linear-gradient(90deg,transparent,#000)}
+.dashboard .tank-overview::after{content:"";position:absolute;z-index:-1;inset:6px 0 0 55%;pointer-events:none;
+  background:url("reef-sprite.png") right bottom/contain no-repeat;image-rendering:pixelated}
+.dashboard .tank-overview h1{font-size:clamp(2rem,6vw,3.8rem)}
+.dashboard .tank-overview .primary{justify-self:start}
+.hero p,.card h3{color:var(--muted)}
+.panel,.card,dialog,.parameter-row,.summary>button,.summary>div,.scan-panel{background:#191033}
+.panel,.card,.parameter-row,.hero,.summary>button,button,input,select,textarea,.settings-menu summary{border-radius:5px}
+.parameter-open:hover{background:#271a4b}
+.tank-heading-arrow,.tank-facts div,.target-grid .settings-row{background:#201543}
+.tank-card[data-active="true"]{border-color:#8c76ee;background:#201543}
+.dose-map{background:#332250}
+.chart-tooltip{background:#201543;border-color:#8b72ee}
+.overview-workspace{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;align-items:start}
+.overview-workspace>section{margin:0}
+.overview-readings{grid-column:1;grid-row:1/span 2}
+.overview-workspace .parameter-list{grid-template-columns:1fr}
+.overview-trend{grid-column:2;grid-row:2}
+.overview-workspace:not(:has(.task-preview)) .overview-trend{grid-row:1}
+.overview-trend .chart{height:176px;margin-block:4px}
+@media(max-width:700px){
+  .overview-workspace{grid-template-columns:minmax(0,1fr)}
+  .overview-readings,.overview-trend,.overview-workspace:not(:has(.task-preview)) .overview-trend{grid-column:auto;grid-row:auto}
+  .overview-trend{order:-2}
+  .overview-readings{order:-1}
+  .dashboard .tank-overview{min-height:144px;padding-right:29%}
+  .dashboard .tank-overview::after{inset:28% 0 0 57%}
 }
 </style>
 </head>
@@ -609,8 +654,8 @@ function render() {
     '<p class="footer">Your log is stored in this browser. Sign in from Settings to sync across devices.</p>');
   if (page === 'history') {
     if (testingHistoryOpen) main.querySelector('#testing-history').open = true;
-    draw();
   }
+  if (page === 'overview' || page === 'history') draw();
   if (page === 'dosing') {
     const form = main.querySelector('#dose-form');
     if (doseDraft) {
@@ -769,15 +814,22 @@ function overview() {
       ${fleet.tanks.map(tank => `<option value="${esc(tank.id)}" ${tank.id === fleet.active ? 'selected' : ''}>${esc(tank.log.name)}</option>`).join('')}
       </select>` : ''}</div><p class="tank-meta">${tankType}${volume ? ` · ${doseNumber(volume.amount)} ${volume.unit}` : ''}${age ? ` · Tank age ${age.toLowerCase()}` : ''}</p></div>
     <button class="primary" data-add>Add water test</button></section>
-  ${outstandingTasks()}
   <section aria-label="Reading summary and filters" class="summary">
     ${[['green','Healthy'],['yellow','Needs attention'],['red','Fix immediately']].map(([color,label]) =>
       `<button type="button" data-reading-filter="${color}" aria-pressed="${readingFilter === color}"><span class="dot ${color}" aria-hidden="true"></span><strong>${count(color)}</strong><span>${label}</span></button>`).join('')}
   </section>
-  <section><div class="section-head"><h2>Latest readings</h2><div class="actions">${readingFilter ? '<button type="button" data-reading-filter="">Show all</button>' : ''}<button data-view="targets">Targets</button></div></div>
+  <div class="overview-workspace">
+  <section class="overview-readings"><div class="section-head"><h2>Latest readings</h2><div class="actions">${readingFilter ? '<button type="button" data-reading-filter="">Show all</button>' : ''}<button data-view="targets">Targets</button></div></div>
     <div class="parameter-list">${visible.map(parameterRow).join('') ||
       (readingFilter ? '<p class="muted">No readings with this status.</p>' : '<p class="muted">Enable a parameter under Targets.</p>')}</div>
-  </section></div>`;
+  </section>${outstandingTasks()}
+  <section class="overview-trend">${overviewTrend(items)}</section></div></div>`;
+}
+
+function overviewTrend(items) {
+  const item = items.find(item => item.key === 'alk' && item.reading) ?? items.find(item => item.reading);
+  return item ? historyChart(item.key,item.name,item.unit,true) :
+    '<div class="panel stack"><h2>Parameter trend</h2><p class="muted">Add a water test to start tracking.</p></div>';
 }
 
 function parameterRow(item) {
@@ -1080,13 +1132,13 @@ function trendSummary(trend,unit,includeRange = false) {
   return `<p class="parameter-trend"><strong>${trend.label}</strong> over the last ${trend.count} tests${includeRange ? ` · Observed ${spread}${suffix}` : ''}</p>`;
 }
 
-function historyChart(key,name,unit) {
+function historyChart(key,name,unit,preview = false) {
   const readings = records(key);
   const trend = stabilityTrend(key,readings);
-  return `<section class="panel stack" id="history-${key}" tabindex="-1"><div><h2>${name}</h2>
+  return `<section class="panel stack" id="${preview ? 'overview' : 'history'}-${key}" tabindex="-1"><div><h2>${name}${preview ? ' trend' : ''}</h2>
     <p class="muted">${range(displayTarget(key,config(key)),unit)} · ${Math.min(readings.length,60)} plotted</p></div>
     <div class="chart-wrap"><canvas class="chart" data-chart="${key}" tabindex="0" role="img" aria-label="${name} trend. Hover, tap a dot, or use arrow keys to inspect readings."></canvas><div class="chart-tooltip" role="status" hidden></div></div>
-    ${trend ? `<div class="chart-summary">${trendSummary(trend,unit,true)}</div>` : ''}</section>`;
+    ${preview ? `<div><button type="button" data-history="${key}">View history</button></div>` : trend ? `<div class="chart-summary">${trendSummary(trend,unit,true)}</div>` : ''}</section>`;
 }
 
 function historyView() {
@@ -1160,17 +1212,17 @@ function drawHistoryChart(canvas,selected) {
     if (end > start) ctx.fillRect(left,start,right-left,end-start);
   }
   for (const value of ticks) {
-    ctx.strokeStyle = '#32445a';
+    ctx.strokeStyle = '#554698';
     ctx.beginPath(); ctx.moveTo(left,y(value)); ctx.lineTo(right,y(value)); ctx.stroke();
     ctx.fillStyle = '#a3b5ca';
     ctx.fillText(tickLabel(value),0,y(value)+4);
   }
-  ctx.strokeStyle = '#48d8ee'; ctx.lineWidth = 2.5; ctx.beginPath();
+  ctx.strokeStyle = '#5af5fc'; ctx.lineWidth = 2.5; ctx.beginPath();
   points.forEach((row,index) => index ? ctx.lineTo(x(row),y(row.value)) : ctx.moveTo(x(row),y(row.value)));
   ctx.stroke();
-  ctx.fillStyle = '#48d8ee';
+  ctx.fillStyle = '#5af5fc';
   for (const row of points) {
-    ctx.beginPath(); ctx.arc(x(row),y(row.value),3.5,0,Math.PI*2); ctx.fill();
+    ctx.fillRect(x(row)-3,y(row.value)-3,6,6);
   }
   const shortDate = value => new Date(value).toLocaleDateString(undefined,{month:'short',day:'numeric'});
   ctx.fillStyle = '#a3b5ca';
