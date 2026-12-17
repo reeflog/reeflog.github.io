@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#100a28">
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="pixelify-sans.woff2" as="font" type="font/woff2" crossorigin>
 <title>Reef Log</title>
 <style>
 :root{font:16px/1.5 system-ui,sans-serif;color:#132c32;background:#eef5f3;--ink:#132c32;--muted:#506970;--line:#d5e5e1;--teal:#087667}
@@ -252,10 +252,11 @@ input[data-scanned]{border-color:#48d8ee}
   dialog{padding:16px}
 }
 /* Pixel dashboard */
+@font-face{font-family:"Pixelify Sans";src:url("pixelify-sans.woff2") format("woff2");font-style:normal;font-weight:500 700;font-display:block}
 :root{background:#100a28;--ink:#f3efff;--muted:#c1b8dc;--line:#554698;--teal:#5af5fc;--pixel:"Pixelify Sans",ui-monospace,monospace;color:var(--ink)}
 header,.bar nav,.settings-popover{background:#140c33}
 header{border-bottom:2px solid #7260dd}
-.brand,.primary,h1,h2,.parameter-reading strong,.summary strong{font-family:var(--pixel)}
+.brand,.primary,h1,h2,h3,.bar nav button,.settings-menu summary,.testing-history>summary{font-family:var(--pixel)}
 .brand{font-size:1.5rem;letter-spacing:.06em}
 .brand span,.brand:hover,.panel a,.source-links a{color:var(--teal)}
 .brand::before{content:"✦";color:#ffab5c;margin-right:8px}
@@ -295,7 +296,7 @@ header{background:#10072a}
 .brand span{color:inherit}
 .brand::before{content:"";display:block;width:24px;height:24px;margin:0;background:#ffab5c;
   clip-path:polygon(44% 100%,44% 77%,24% 67%,10% 48%,0 48%,0 34%,14% 34%,14% 47%,28% 47%,28% 60%,44% 70%,44% 49%,32% 39%,32% 23%,21% 23%,21% 10%,35% 10%,35% 28%,48% 40%,48% 0,60% 0,60% 44%,72% 35%,72% 16%,84% 16%,84% 43%,60% 62%,60% 72%,81% 61%,81% 45%,100% 39%,100% 53%,92% 58%,92% 68%,60% 85%,60% 100%)}
-.bar nav>button[aria-current]{font-family:var(--pixel);background:#5041e3}
+.bar nav>button[aria-current]{background:#5041e3}
 .dashboard{gap:14px}
 .dashboard .tank-overview{min-height:214px;background:#10072a;border:0;border-bottom:1px solid #6f5ce4;
   box-shadow:none;border-radius:0;padding:18px 40% 18px 18px}
@@ -326,7 +327,6 @@ header{background:#10072a}
   min-height:62px;padding:8px 12px 8px 23px}
 .parameter-reading{text-align:left}
 .parameter-reading strong{font-size:clamp(1.3rem,3vw,2.15rem);letter-spacing:0}
-.parameter-reading .unit{font-family:system-ui,sans-serif}
 .parameter-status{font-size:.71rem;color:var(--reading-status);border:1px solid currentColor;padding:2px 5px;border-radius:4px}
 .overview-workspace .parameter-advice{padding-left:23px}
 .overview-filters{padding:8px 12px;border-bottom:1px solid #524291}
@@ -347,7 +347,7 @@ header{background:#10072a}
 </style>
 </head>
 <body>
-<header><div class="bar"><button class="brand" type="button" data-view="overview" aria-label="REEFLOG home"><span>REEF</span>LOG</button><nav aria-label="Main navigation"><button data-view="overview"><span class="nav-icon" aria-hidden="true">⌂</span>Overview</button><button data-view="dosing"><span class="nav-icon nav-drop" aria-hidden="true"></span>Dosing</button><button data-view="tasks"><span class="nav-icon" aria-hidden="true">✓</span>Tasks</button><button data-view="history"><span class="nav-icon" aria-hidden="true">◷</span>History</button><details id="settings-menu" class="settings-menu"><summary aria-label="Settings">Settings</summary><div class="settings-popover"><button data-view="tanks">Tanks</button><button data-view="account">Account</button><button data-view="targets">Targets</button><button data-view="backup">Backup</button></div></details></nav></div></header>
+<header><div class="bar"><button class="brand" type="button" data-view="overview" aria-label="REEFLOG home">REEFLOG</button><nav aria-label="Main navigation"><button data-view="overview"><span class="nav-icon" aria-hidden="true">⌂</span>Overview</button><button data-view="dosing"><span class="nav-icon nav-drop" aria-hidden="true"></span>Dosing</button><button data-view="tasks"><span class="nav-icon" aria-hidden="true">✓</span>Tasks</button><button data-view="history"><span class="nav-icon" aria-hidden="true">◷</span>History</button><details id="settings-menu" class="settings-menu"><summary aria-label="Settings">Settings</summary><div class="settings-popover"><button data-view="tanks">Tanks</button><button data-view="account">Account</button><button data-view="targets">Targets</button><button data-view="backup">Backup</button></div></details></nav></div></header>
 <main id="main"></main>
 <dialog id="entry"><form id="test-form" class="stack"></form></dialog>
 <dialog id="rename-tank" aria-labelledby="rename-title">
