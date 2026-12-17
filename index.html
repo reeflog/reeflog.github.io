@@ -1175,6 +1175,8 @@ function trendSummary(trend,unit,includeRange = false) {
   return `<p class="parameter-trend"><strong>${trend.label}</strong> over the last ${trend.count} tests${includeRange ? ` · Observed ${spread}${suffix}` : ''}</p>`;
 }
 
+const CHART_READING_LIMIT = 5;
+
 function chartMarkup(key,name) {
   return `<div class="chart-wrap"><canvas class="chart" data-chart="${key}" tabindex="0" role="img" aria-label="${name} trend. Hover, tap a dot, or use arrow keys to inspect readings."></canvas><div class="chart-tooltip" role="status" hidden></div></div>`;
 }
@@ -1183,7 +1185,7 @@ function historyChart(key,name,unit) {
   const readings = records(key);
   const trend = stabilityTrend(key,readings);
   return `<section class="panel stack" id="history-${key}" tabindex="-1"><div><h2>${name}</h2>
-    <p class="muted">${range(displayTarget(key,config(key)),unit)} · ${Math.min(readings.length,60)} plotted</p></div>
+    <p class="muted">${range(displayTarget(key,config(key)),unit)} · ${Math.min(readings.length,CHART_READING_LIMIT)} plotted</p></div>
     ${chartMarkup(key,name)}
     ${trend ? `<div class="chart-summary">${trendSummary(trend,unit,true)}</div>` : ''}</section>`;
 }
@@ -1202,13 +1204,14 @@ function historyView() {
     }).join('') || '<p class="muted">No readings yet.</p>'}</details></section>`;
 }
 
-const API_CHART_STEPS = {ca:20,po4:.25,alk:1,no3:5,no2:.25,nh3:.25,ph:.2};
+const API_CHART_STEPS = {ca:20,mg:25,po4:.25,alk:1,no3:5,no2:.25,nh3:.25,ph:.2};
 const CHART_DECIMALS = {alk:0,ph:1,po4:1,no3:0,ca:0,mg:0};
 
 function chartTicks(min,max,key,gravity) {
   const spread = max-min;
   const base = API_CHART_STEPS[key] ?? (gravity ? .001 : .05);
-  const step = base*Math.max(1,Math.ceil(spread/base/6));
+  const intervals = key === 'mg' ? 2 : 6;
+  const step = base*Math.max(1,Math.ceil(spread/base/intervals));
   let first = Math.floor(min/step+1e-9);
   let last = Math.ceil(max/step-1e-9);
   if (last-first < 2) {
@@ -1226,7 +1229,7 @@ function drawHistoryChart(canvas,selected) {
   const gravity = selected === 'salt' && salinityUnit() === 'SG';
   const chartValue = value => gravity && value !== null
     ? salinityToGravity(value) : value;
-  const points = records(selected).slice(0,60).reverse().map(row => ({...row,value:chartValue(row.value)}));
+  const points = records(selected).slice(0,CHART_READING_LIMIT).reverse().map(row => ({...row,value:chartValue(row.value)}));
   const target = config(selected);
   const low = chartValue(target.low), high = chartValue(target.high);
   const series = points.map(row => row.value);
