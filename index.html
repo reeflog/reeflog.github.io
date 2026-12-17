@@ -287,13 +287,62 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .overview-trend{grid-column:2;grid-row:2}
 .overview-workspace:not(:has(.task-preview)) .overview-trend{grid-row:1}
 .overview-trend .chart{height:176px;margin-block:4px}
+/* Overview console layout */
+.bar,main{max-width:1240px}
+header{background:#10072a}
+.bar{justify-content:start;gap:22px;min-height:64px}
+.brand{display:inline-flex;align-items:center;gap:8px;color:#fff;font-size:clamp(1.5rem,3vw,2.15rem);font-weight:700}
+.brand span{color:inherit}
+.brand::before{content:"";display:block;width:24px;height:24px;margin:0;background:#ffab5c;
+  clip-path:polygon(44% 100%,44% 77%,24% 67%,10% 48%,0 48%,0 34%,14% 34%,14% 47%,28% 47%,28% 60%,44% 70%,44% 49%,32% 39%,32% 23%,21% 23%,21% 10%,35% 10%,35% 28%,48% 40%,48% 0,60% 0,60% 44%,72% 35%,72% 16%,84% 16%,84% 43%,60% 62%,60% 72%,81% 61%,81% 45%,100% 39%,100% 53%,92% 58%,92% 68%,60% 85%,60% 100%)}
+.bar nav>button[aria-current]{font-family:var(--pixel);background:#5041e3}
+.dashboard{gap:14px}
+.dashboard .tank-overview{min-height:214px;background:#10072a;border:0;border-bottom:1px solid #6f5ce4;
+  box-shadow:none;border-radius:0;padding:18px 40% 18px 18px}
+.dashboard .tank-overview::after{inset:0 0 0 48%}
+.dashboard .tank-overview h1{font-size:clamp(2.7rem,6vw,4.35rem);letter-spacing:.015em;text-transform:uppercase}
+.dashboard .tank-overview .primary{font-size:1.13rem;padding-inline:18px}
+.dashboard .overview-readings,.dashboard .task-preview,.dashboard .overview-trend .panel{
+  border:2px solid #7562e6;background:#140b32;border-radius:9px}
+.overview-workspace .task-preview{grid-column:2;grid-row:1}
+.overview-readings>.section-head,.task-preview>.section-head,.overview-trend .panel>div:first-child{
+  padding:10px 14px;border-bottom:1px solid #7562e6;margin:0}
+.overview-readings h2,.task-preview h2,.overview-trend h2{font-size:clamp(1.45rem,2.7vw,2rem);line-height:1.1;letter-spacing:0}
+.overview-readings .actions button,.task-preview .section-head button{padding:4px 8px;min-height:30px;font-size:.77rem}
+.dashboard .task-preview,.overview-trend .panel{padding:0;overflow:hidden}
+.task-preview .outstanding-tasks{padding:10px 14px 10px 32px}
+.overview-trend .chart-wrap{margin:0 12px}
+.overview-trend .panel>.chart-wrap+div{padding:0 12px 12px}
+.overview-trend .chart{height:150px}
+.overview-workspace .parameter-list{gap:0}
+.overview-workspace .parameter-row{border:0;border-bottom:1px solid #524291;border-radius:0;background:transparent;
+  --reading-status:#a0a3bb;position:relative}
+.overview-workspace .parameter-row:last-child{border-bottom:0}
+.overview-workspace .parameter-row[data-status="green"]{--reading-status:#5bff92}
+.overview-workspace .parameter-row[data-status="yellow"]{--reading-status:#ffb24e}
+.overview-workspace .parameter-row[data-status="red"]{--reading-status:#ff8099}
+.parameter-row::before{content:"";position:absolute;top:10px;left:9px;bottom:10px;width:5px;background:var(--reading-status);pointer-events:none}
+.overview-workspace .parameter-open{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;text-align:left;gap:5px 9px;
+  min-height:62px;padding:8px 12px 8px 23px}
+.parameter-reading{text-align:left}
+.parameter-reading strong{font-size:clamp(1.3rem,3vw,2.15rem);letter-spacing:0}
+.parameter-reading .unit{font-family:system-ui,sans-serif}
+.parameter-status{font-size:.71rem;color:var(--reading-status);border:1px solid currentColor;padding:2px 5px;border-radius:4px}
+.overview-workspace .parameter-advice{padding-left:23px}
+.overview-filters{padding:8px 12px;border-bottom:1px solid #524291}
+.overview-filters>summary{cursor:pointer;color:var(--muted);font-size:.8rem}
+.overview-filters .summary{margin-top:8px}
 @media(max-width:700px){
   .overview-workspace{grid-template-columns:minmax(0,1fr)}
   .overview-readings,.overview-trend,.overview-workspace:not(:has(.task-preview)) .overview-trend{grid-column:auto;grid-row:auto}
+  .overview-workspace .task-preview{grid-column:auto;grid-row:auto}
   .overview-trend{order:-2}
   .overview-readings{order:-1}
   .dashboard .tank-overview{min-height:144px;padding-right:29%}
   .dashboard .tank-overview::after{inset:28% 0 0 57%}
+  .dashboard .tank-overview h1{font-size:clamp(2rem,8vw,3rem)}
+  .parameter-status{max-width:74px;line-height:1.2}
+  .overview-workspace .parameter-open{min-height:54px}
 }
 </style>
 </head>
@@ -814,12 +863,12 @@ function overview() {
       ${fleet.tanks.map(tank => `<option value="${esc(tank.id)}" ${tank.id === fleet.active ? 'selected' : ''}>${esc(tank.log.name)}</option>`).join('')}
       </select>` : ''}</div><p class="tank-meta">${tankType}${volume ? ` · ${doseNumber(volume.amount)} ${volume.unit}` : ''}${age ? ` · Tank age ${age.toLowerCase()}` : ''}</p></div>
     <button class="primary" data-add>Add water test</button></section>
-  <section aria-label="Reading summary and filters" class="summary">
-    ${[['green','Healthy'],['yellow','Needs attention'],['red','Fix immediately']].map(([color,label]) =>
-      `<button type="button" data-reading-filter="${color}" aria-pressed="${readingFilter === color}"><span class="dot ${color}" aria-hidden="true"></span><strong>${count(color)}</strong><span>${label}</span></button>`).join('')}
-  </section>
   <div class="overview-workspace">
   <section class="overview-readings"><div class="section-head"><h2>Latest readings</h2><div class="actions">${readingFilter ? '<button type="button" data-reading-filter="">Show all</button>' : ''}<button data-view="targets">Targets</button></div></div>
+  <details class="overview-filters" ${readingFilter ? 'open' : ''}><summary>Filter readings</summary><div aria-label="Reading summary and filters" class="summary">
+    ${[['green','Healthy'],['yellow','Needs attention'],['red','Fix immediately']].map(([color,label]) =>
+      `<button type="button" data-reading-filter="${color}" aria-pressed="${readingFilter === color}"><span class="dot ${color}" aria-hidden="true"></span><strong>${count(color)}</strong><span>${label}</span></button>`).join('')}
+  </div></details>
     <div class="parameter-list">${visible.map(parameterRow).join('') ||
       (readingFilter ? '<p class="muted">No readings with this status.</p>' : '<p class="muted">Enable a parameter under Targets.</p>')}</div>
   </section>${outstandingTasks()}
@@ -839,9 +888,8 @@ function parameterRow(item) {
   return `<article class="parameter-row" data-status="${item.color}">
     <button type="button" class="parameter-open" data-history="${item.key}" aria-label="View ${item.name} history. ${status}">
       <span class="parameter-label"><strong>${item.name}</strong><small>${range(item.setting,item.unit)}</small></span>
-      <span class="parameter-reading"><strong>${value} <span class="unit">${item.unit}</span></strong>
-        <small class="indicator"><span class="dot ${item.color}" aria-hidden="true"></span>${item.label}</small></span>
-      <span class="parameter-chevron" aria-hidden="true"></span>
+      <span class="parameter-reading"><strong>${value} <span class="unit">${item.unit}</span></strong></span>
+      <span class="parameter-status">${item.color === 'green' ? 'In range' : item.label}</span>
     </button>
     ${item.reading ? `<div class="parameter-advice"><small><time datetime="${item.reading.date}">${dateText(item.reading.date)}</time></small>${item.trend ? trendSummary(item.trend,item.unit) : ''}</div>` : ''}
     ${advice ? `<details class="parameter-advice"><summary>What to check</summary><p>${advice}</p></details>` : ''}
