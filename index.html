@@ -1266,8 +1266,8 @@ const PHOTO_FIELDS = [
   ['ph',/^P\s*H(?=\s|[:=])/i],
   ['no3',/^(?:NITRATE|NO[3₃])(?!\s*-\s*N)(?=\s|[:=])/i],
   ['po4',/^(?:PHOSPHATE|PHOS|P[O0][4₄])(?!\s*-\s*P)(?=\s|[:=])/i],
-  ['ca',/^(?:CALCIUM|CAL|CA)\.?(?=\s|[:=(])/i],
-  ['mg',/^(?:MAGNESIUM|MAG|MG)\.?(?=\s|[:=(])/i],
+  ['ca',/^(?:CALCIUM|CAL|CA)\.?(?=\s|[:=(]|$)/i],
+  ['mg',/^(?:MAGNESIUM|MAG|MG)\.?(?=\s|[:=(]|$)/i],
   ['no2',/^(?:NITRITE|NO[2₂])(?!\s*-\s*N)(?=\s|[:=])/i],
   ['si',/^(?:SILICATE|SILICA|SIO[2₂])(?=\s|[:=])/i],
   ['nh3',/^(?:TOTAL AMMONIA|AMMONIA|AMMO|NH[3₃])(?!\s*-\s*N)(?=\s|[:=])/i]
@@ -1276,14 +1276,18 @@ const PHOTO_FIELDS = [
 function scanResults(text) {
   const readings = new Map();
   const ambiguous = new Set();
-  for (const raw of text.split(/\r?\n/)) {
-    const line = raw.trim().replace(/^[|*•\\/]+\s*/,'');
+  const lines = text.split(/\r?\n/).map(raw => raw.trim().replace(/^[|*•\\/]+\s*/,'')).filter(Boolean);
+  for (const [index,line] of lines.entries()) {
     const entry = PHOTO_FIELDS.find(([,label]) => label.test(line));
     if (!entry) continue;
     const [key,pattern] = entry;
     const label = line.match(pattern)[0];
-    const rest = line.slice(label.length).trim()
+    let rest = line.slice(label.length).trim()
       .replace(/^\(\s*(?:NO[23₃₂]|PO[4₄]|Ca|Mg|NH[3₃](?:\s*[+/]\s*NH[4₄])?)\s*\)\s*/i,'');
+    if (key === 'ca' || key === 'mg') {
+      if (/^[:=]?$/.test(rest) && /^\d/.test(lines[index+1] ?? '')) rest += ' ' + lines[index+1];
+      rest = rest.replace(/(\d)[, ](?=\d{3}(?:\D|$))/g,'$1').trim();
+    }
     const match = rest.match(/^(?:\(\s*(ppm|mg\s*\/\s*l|ppt|psu|dkh|sg)\s*\)\s*)?[:=]?\s*(\d+(?:[.,]\s*\d+)?|[.,]\d+)\s*(ppm|mg\s*\/\s*l|ppt|psu|dkh|sg)?\s*[|]*$/i);
     if (!match) { ambiguous.add(key); continue; }
     const units = [match[1],match[3]].filter(Boolean).map(unit => unit.replace(/\s/g,'').toLowerCase());
