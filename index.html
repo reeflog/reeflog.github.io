@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#100a28">
-<link rel="preload" href="pixelify-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="PixelOperator.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="PixelOperator-Bold.ttf" as="font" type="font/ttf" crossorigin>
 <title>Reef Log</title>
 <style>
-:root{font:16px/1.5 system-ui,sans-serif;color:#132c32;background:#eef5f3;--ink:#132c32;--muted:#506970;--line:#d5e5e1;--teal:#087667}
+:root{font:16px/1.5 "Pixel Operator",sans-serif;color:#132c32;background:#eef5f3;--ink:#132c32;--muted:#506970;--line:#d5e5e1;--teal:#087667}
 *{box-sizing:border-box}
 body{margin:0} header{background:#0b2930;color:#fff} .bar,main{max-width:1080px;margin:auto;padding-inline:clamp(16px,4vw,38px)}
 .bar{min-height:75px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-block:10px}
@@ -252,11 +253,15 @@ input[data-scanned]{border-color:#48d8ee}
   dialog{padding:16px}
 }
 /* Pixel dashboard */
-@font-face{font-family:"Pixelify Sans";src:url("pixelify-sans.woff2") format("woff2");font-style:normal;font-weight:500 700;font-display:block}
-:root{background:#100a28;--ink:#f3efff;--muted:#c1b8dc;--line:#554698;--teal:#5af5fc;--pixel:"Pixelify Sans",ui-monospace,monospace;color:var(--ink)}
+/* Pixel Operator by Jayvee Enaguas, CC0 1.0. */
+@font-face{font-family:"Pixel Operator";src:url("PixelOperator.ttf") format("truetype");font-style:normal;font-weight:400;font-display:block}
+@font-face{font-family:"Pixel Operator";src:url("PixelOperator-Bold.ttf") format("truetype");font-style:normal;font-weight:700;font-display:block}
+@font-face{font-family:"Pixel Operator Mono";src:url("PixelOperatorMono.ttf") format("truetype");font-style:normal;font-weight:400;font-display:block}
+@font-face{font-family:"Pixel Operator Mono";src:url("PixelOperatorMono-Bold.ttf") format("truetype");font-style:normal;font-weight:700;font-display:block}
+:root{background:#100a28;--ink:#f3efff;--muted:#c1b8dc;--line:#554698;--teal:#5af5fc;color:var(--ink)}
 header,.bar nav,.settings-popover{background:#140c33}
 header{border-bottom:2px solid #7260dd}
-.brand,.primary,h1,h2,h3,.bar nav button,.settings-menu summary,.testing-history>summary{font-family:var(--pixel)}
+pre,input[type=number],.parameter-reading strong,.dose-values strong{font-family:"Pixel Operator Mono",monospace}
 .brand{font-size:1.5rem;letter-spacing:.06em}
 .brand span,.brand:hover,.panel a,.source-links a{color:var(--teal)}
 .brand::before{content:"✦";color:#ffab5c;margin-right:8px}
@@ -1241,7 +1246,7 @@ function drawHistoryChart(canvas,selected) {
   canvas.height = height*scale;
   ctx.scale(scale,scale);
   const top = 12, bottom = height-32;
-  ctx.font = '12px system-ui';
+  ctx.font = '16px "Pixel Operator Mono", monospace';
   const ticks = chartTicks(min,max,selected,gravity);
   const decimals = gravity ? 3 : CHART_DECIMALS[selected] ?? 2;
   const tickLabel = value => value.toLocaleString(undefined,{
@@ -2437,6 +2442,7 @@ window.addEventListener('resize',draw);
 window.addEventListener('online',() => { if (cloud) void syncCloud(cloud); });
 window.addEventListener('focus',() => { if (cloud) void syncCloud(cloud); });
 render();
+document.fonts?.load('16px "Pixel Operator Mono"').then(() => draw(), () => {});
 if (location.href.startsWith(REEF_URL)) {
   const authParams = new URL(location.href).searchParams;
   function readInviteLink() {
