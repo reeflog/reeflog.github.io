@@ -288,11 +288,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .chart-tooltip{background:#201543;border-color:#8b72ee}
 .overview-workspace{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;align-items:start}
 .overview-workspace>section{margin:0}
-.overview-readings{grid-column:1;grid-row:1/span 2}
+.overview-readings{grid-column:1}
+.overview-workspace:not(:has(.task-preview)) .overview-readings{grid-column:1/-1}
 .overview-workspace .parameter-list{grid-template-columns:1fr}
-.overview-trend{grid-column:2;grid-row:2}
-.overview-workspace:not(:has(.task-preview)) .overview-trend{grid-row:1}
-.overview-trend .chart{height:176px;margin-block:4px}
 /* Overview console layout */
 .bar,main{max-width:1240px}
 header{background:#10072a}
@@ -308,18 +306,17 @@ header{background:#10072a}
 .dashboard .tank-overview::after{inset:0 0 0 48%}
 .dashboard .tank-overview h1{font-size:clamp(2.7rem,6vw,4.35rem);letter-spacing:.015em;text-transform:uppercase}
 .dashboard .tank-overview .primary{font-size:1.13rem;padding-inline:18px}
-.dashboard .overview-readings,.dashboard .task-preview,.dashboard .overview-trend .panel{
+.dashboard .overview-readings,.dashboard .task-preview{
   border:2px solid #7562e6;background:#140b32;border-radius:9px}
 .overview-workspace .task-preview{grid-column:2;grid-row:1}
-.overview-readings>.section-head,.task-preview>.section-head,.overview-trend .panel>div:first-child{
+.overview-readings>.section-head,.task-preview>.section-head{
   padding:10px 14px;border-bottom:1px solid #7562e6;margin:0}
-.overview-readings h2,.task-preview h2,.overview-trend h2{font-size:clamp(1.45rem,2.7vw,2rem);line-height:1.1;letter-spacing:0}
+.overview-readings h2,.task-preview h2{font-size:clamp(1.45rem,2.7vw,2rem);line-height:1.1;letter-spacing:0}
 .overview-readings .actions button,.task-preview .section-head button{padding:4px 8px;min-height:30px;font-size:.77rem}
-.dashboard .task-preview,.overview-trend .panel{padding:0;overflow:hidden}
+.dashboard .task-preview{padding:0;overflow:hidden}
 .task-preview .outstanding-tasks{padding:10px 14px 10px 32px}
-.overview-trend .chart-wrap{margin:0 12px}
-.overview-trend .panel>.chart-wrap+div{padding:0 12px 12px}
-.overview-trend .chart{height:150px}
+.parameter-row .chart-wrap{margin:0 12px 4px 23px}
+.parameter-row .chart{height:112px;margin:0}
 .overview-workspace .parameter-list{gap:0}
 .overview-workspace .parameter-row{border:0;border-bottom:1px solid #524291;border-radius:0;background:transparent;
   --reading-status:#a0a3bb;position:relative}
@@ -339,9 +336,8 @@ header{background:#10072a}
 .overview-filters .summary{margin-top:8px}
 @media(max-width:700px){
   .overview-workspace{grid-template-columns:minmax(0,1fr)}
-  .overview-readings,.overview-trend,.overview-workspace:not(:has(.task-preview)) .overview-trend{grid-column:auto;grid-row:auto}
+  .overview-readings{grid-column:auto}
   .overview-workspace .task-preview{grid-column:auto;grid-row:auto}
-  .overview-trend{order:-2}
   .overview-readings{order:-1}
   .dashboard .tank-overview{min-height:144px;padding-right:29%}
   .dashboard .tank-overview::after{inset:28% 0 0 57%}
@@ -876,14 +872,7 @@ function overview() {
   </div></details>
     <div class="parameter-list">${visible.map(parameterRow).join('') ||
       (readingFilter ? '<p class="muted">No readings with this status.</p>' : '<p class="muted">Enable a parameter under Targets.</p>')}</div>
-  </section>${outstandingTasks()}
-  <section class="overview-trend">${overviewTrend(items)}</section></div></div>`;
-}
-
-function overviewTrend(items) {
-  const item = items.find(item => item.key === 'alk' && item.reading) ?? items.find(item => item.reading);
-  return item ? historyChart(item.key,item.name,item.unit,true) :
-    '<div class="panel stack"><h2>Parameter trend</h2><p class="muted">Add a water test to start tracking.</p></div>';
+  </section>${outstandingTasks()}</div></div>`;
 }
 
 function parameterRow(item) {
@@ -896,7 +885,8 @@ function parameterRow(item) {
       <span class="parameter-reading"><strong>${value} <span class="unit">${item.unit}</span></strong></span>
       <span class="parameter-status">${item.color === 'green' ? 'In range' : item.label}</span>
     </button>
-    ${item.reading ? `<div class="parameter-advice"><small><time datetime="${item.reading.date}">${dateText(item.reading.date)}</time></small>${item.trend ? trendSummary(item.trend,item.unit) : ''}</div>` : ''}
+    ${item.reading ? chartMarkup(item.key,item.name) : ''}
+    ${item.trend ? `<div class="parameter-advice">${trendSummary(item.trend,item.unit)}</div>` : ''}
     ${advice ? `<details class="parameter-advice"><summary>What to check</summary><p>${advice}</p></details>` : ''}
   </article>`;
 }
@@ -1185,13 +1175,17 @@ function trendSummary(trend,unit,includeRange = false) {
   return `<p class="parameter-trend"><strong>${trend.label}</strong> over the last ${trend.count} tests${includeRange ? ` · Observed ${spread}${suffix}` : ''}</p>`;
 }
 
-function historyChart(key,name,unit,preview = false) {
+function chartMarkup(key,name) {
+  return `<div class="chart-wrap"><canvas class="chart" data-chart="${key}" tabindex="0" role="img" aria-label="${name} trend. Hover, tap a dot, or use arrow keys to inspect readings."></canvas><div class="chart-tooltip" role="status" hidden></div></div>`;
+}
+
+function historyChart(key,name,unit) {
   const readings = records(key);
   const trend = stabilityTrend(key,readings);
-  return `<section class="panel stack" id="${preview ? 'overview' : 'history'}-${key}" tabindex="-1"><div><h2>${name}${preview ? ' trend' : ''}</h2>
+  return `<section class="panel stack" id="history-${key}" tabindex="-1"><div><h2>${name}</h2>
     <p class="muted">${range(displayTarget(key,config(key)),unit)} · ${Math.min(readings.length,60)} plotted</p></div>
-    <div class="chart-wrap"><canvas class="chart" data-chart="${key}" tabindex="0" role="img" aria-label="${name} trend. Hover, tap a dot, or use arrow keys to inspect readings."></canvas><div class="chart-tooltip" role="status" hidden></div></div>
-    ${preview ? `<div><button type="button" data-history="${key}">View history</button></div>` : trend ? `<div class="chart-summary">${trendSummary(trend,unit,true)}</div>` : ''}</section>`;
+    ${chartMarkup(key,name)}
+    ${trend ? `<div class="chart-summary">${trendSummary(trend,unit,true)}</div>` : ''}</section>`;
 }
 
 function historyView() {
